@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- GitHub ARC on nprd-apps: controller + scale set `dkai-nprd` (chart `0.15.1`, runner `2.339.0`). Smoke workflow `.github/workflows/arc-smoke.yml`. See [docs/GITHUB_ARC_SETUP.md](docs/GITHUB_ARC_SETUP.md)
+
 ### Changed
 - Repo defaults + **live window completed 2026-11-20/21**: **Rancher** `v2.15.2` → **`v2.15.3`**, **RKE2** `v1.36.2+rke2r1` → **`v1.36.6+rke2r1`** (31/31), **cert-manager** → **`v1.21.3`**, **Envoy Gateway** `v1.9.2` → **`v1.9.4`**, **CloudNativePG** `1.30.1` → **`1.30.2`**. See [docs/UPGRADE_PLAN.md](docs/UPGRADE_PLAN.md#next-wave-reviewed-2026-11-20)
 - Downstream registration `rancher_token_file` uses `${abspath("${path.root}/../config")}/.rancher-api-token` instead of a hard-coded `/home/lee/git/...` path

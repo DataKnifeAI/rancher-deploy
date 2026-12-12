@@ -1,0 +1,19 @@
+name: ARC smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: dkai-nprd
+    steps:
+      - name: Runner identity
+        run: |
+          echo "ok"
+          uname -a
+          hostname
+          echo "runner=${RUNNER_NAME:-unknown}"
+          echo "os=${RUNNER_OS:-unknown}"
