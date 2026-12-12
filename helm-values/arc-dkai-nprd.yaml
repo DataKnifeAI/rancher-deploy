@@ -1,0 +1,29 @@
+# Live values for the nprd-apps ARC scale set (helm release dkai-nprd).
+# GitHub App secret must already exist as arc-runners/arc-github-app.
+githubConfigUrl: https://github.com/DataKnifeAI
+githubConfigSecret: arc-github-app
+runnerGroup: "NRPD Auto Scale"
+runnerScaleSetName: dkai-nprd
+minRunners: 1
+maxRunners: 5
+
+template:
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
+    containers:
+      - name: runner
+        image: ghcr.io/actions/actions-runner:2.339.0
+        command: ["/home/runner/run.sh"]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: "2"
+            memory: 4Gi

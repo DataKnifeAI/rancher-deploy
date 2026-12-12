@@ -96,7 +96,15 @@ Example layout (mgmt `vmbr0`/`bond0`, storage jumbo `vmbr1`/`bond1`, aux `vmbr2`
 - **Orphaned graylog webhook on nprd-apps (deleted 2026-11-21).** Was `MutatingWebhookConfiguration/opensearch-bootstrap-password-webhook` + ClusterRole/Binding from an old Fleet graylog release (`failurePolicy: Fail`, selected `name=managed-graylog`).
 - **Vector never parses UniFi CEF fields (nprd `vector-syslog`).** In the gitops-tools grafana overlay's VRL, `match!(message_text, r'CEF:.*')` returns a boolean, not the matched text, so `cef_message` becomes `"true"`/`"false"` and the `^CEF:` branch never runs. Syslog still reaches Loki, just without `device_vendor`, `signature_id`, `severity` and the other CEF labels. Fix with `parse_regex` (capture `CEF:.*`) and test with `vector vrl` before rolling. Present before the 0.58 upgrade.
 - **high-command-ui runs blue/green.** Green (`v0.29`) is live behind `high-command-ui` Service; blue stays on `v0.23` as the rollback (switch the Service selector back). Bring blue to the current tag once green has soaked. Releases are applied with `kubectl apply` from the high-command-ui repo's `k8s/`, not by Fleet.
-- **ARC, MongoDB and OpenSearch operators are gone** from all clusters (2026-10-05). Nothing used them. If you need one again, install it fresh at the current version; don't restore the old Terraform resources.
+- **ARC, MongoDB and OpenSearch operators were removed** from all clusters on 2026-10-05. MongoDB Community and OpenSearch stay gone. GitHub ARC was reinstalled on **nprd-apps only** on 2026-12-12 (charts `0.15.1`, scale set `dkai-nprd`); see [GITHUB_ARC_SETUP.md](GITHUB_ARC_SETUP.md). Do not restore the old Terraform `deploy_arc_*` resources.
+
+## Known issues (2026-11-30)
+
+- **prd-apps cert-manager was missing (restored 2026-11-30).** After the Ubuntu 26.04 node-replace window the `cert-manager` namespace still existed but the Helm release, CRDs, and controller pods were gone (Fleet reported `the server could not find the requested resource` for `cert-manager.io`). Wildcard TLS kept working via rancher-manager **cert-sync**. Restored with Helm `jetstack/cert-manager` **`v1.21.3`** (`crds.enabled` / `crds.keep` / `config.gatewayAPI.enabled=true`), copied `cloudflare-api-token` from nprd, re-applied `ClusterIssuer/letsencrypt-dns01`, and recreated Barman `Issuer` + `Certificate` objects in `cnpg-system` (TLS secrets were still present). Restart Fleet agent on prd if bundle status stays stale after CRDs return.
+
+## Known issues (2026-12-12)
+
+- **GitHub ARC on nprd-apps.** Helm releases `arc` (`arc-systems`) and `dkai-nprd` (`arc-runners`), chart `0.15.1`. Scale set in org runner group **NRPD Auto Scale**. `runs-on: dkai-nprd`. `minRunners: 1`. Runner image `ghcr.io/actions/actions-runner:2.339.0` (no Docker daemon). Smoke: [actions/runs/49037476092](https://github.com/DataKnifeAI/rancher-deploy/actions/runs/49037476092). Values: `helm-values/arc-dkai-nprd.yaml`. Fleet overlay is gitops-tools `github-runner/overlays/nprd-apps`.
 
 ## Secrets hygiene
 
