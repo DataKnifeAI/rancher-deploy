@@ -19,14 +19,14 @@ metadata:
   namespace: default
 spec:
   containers:
-  - name: test-container
-    image: busybox:latest
-    command: ['sh', '-c', 'echo "PVC test successful on NPRD" > /mnt/pvc/test.txt && cat /mnt/pvc/test.txt && sleep 3600']
-    volumeMounts:
-    - name: pvc-volume
-      mountPath: /mnt/pvc
+    - name: test-container
+      image: busybox:latest
+      command: ['sh', '-c', 'echo "PVC test successful on NPRD" > /mnt/pvc/test.txt && cat /mnt/pvc/test.txt && sleep 3600']
+      volumeMounts:
+        - name: pvc-volume
+          mountPath: /mnt/pvc
   volumes:
-  - name: pvc-volume
-    persistentVolumeClaim:
-      claimName: test-pvc-nprd
+    - name: pvc-volume
+      persistentVolumeClaim:
+        claimName: test-pvc-nprd
   restartPolicy: Never

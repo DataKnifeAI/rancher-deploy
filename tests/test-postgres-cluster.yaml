@@ -6,12 +6,12 @@ metadata:
 spec:
   instances: 3
   imageName: ghcr.io/cloudnative-pg/postgresql:16.2
-  
+
   # Storage configuration using TrueNAS NFS
   storage:
     size: 10Gi
     storageClass: truenas-nfs
-  
+
   # PostgreSQL configuration
   postgresql:
     parameters:
@@ -31,7 +31,7 @@ spec:
       max_parallel_workers_per_gather: "4"
       max_parallel_workers: "8"
       max_parallel_maintenance_workers: "4"
-  
+
   # Bootstrap configuration
   bootstrap:
     initdb:
@@ -43,7 +43,7 @@ spec:
       encoding: "UTF8"
       localeCType: "C"
       localeCollate: "C"
-  
+
   # Resource limits
   resources:
     requests:
