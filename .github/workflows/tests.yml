@@ -8,42 +8,44 @@ on:
       - develop
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  validate:
-    name: Validate YAML and Terraform
+  yaml:
+    uses: DataKnifeAI/sunobe/.github/workflows/yaml.yml@main
+    with:
+      paths: >-
+        .github/workflows/*.yml
+        helm-values/*.yaml
+        scripts/ingress-nginx-to-traefik/*.yaml
+        terraform/templates/stoat-ha-data/*.yaml
+        tests/*.yaml
+  terraform:
+    name: terraform validate
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Validate YAML files
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: terraform validate
         run: |
-          echo "Validating YAML files..."
-          find . -name "*.yaml" -o -name "*.yml" | while read file; do
-            python3 -c "import yaml; yaml.safe_load(open('$file'))" 2>/dev/null || echo "⚠️  Skipping $file (may not be YAML)"
-          done || echo "YAML validation completed"
-
-      - name: Validate Terraform syntax
-        if: hashFiles('terraform/**/*.tf') != ''
-        run: |
-          echo "Validating Terraform files..."
-          cd terraform || exit 0
-          terraform init -backend=false || echo "⚠️  Terraform init failed (may need backend)"
-          terraform validate || echo "⚠️  Terraform validation completed with warnings"
-
-      - name: Check file structure
-        run: |
-          echo "Checking repository structure..."
-          [ -f "README.md" ] && echo "✓ README.md exists" || echo "⚠️  No README.md"
-          [ -d "terraform" ] && echo "✓ terraform directory exists" || echo "ℹ️  No terraform directory"
-          [ -d "scripts" ] && echo "✓ scripts directory exists" || echo "ℹ️  No scripts directory"
-
+          set -euo pipefail
+          cd terraform
+          terraform init -backend=false
+          terraform validate
   push-to-gitlab:
     name: Push to GitLab
-    uses: DataKnifeAI/github-workflows/.github/workflows/reusable-gitlab-mirror-push.yml@main
+    uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
     needs:
-      - validate
-    if: always() && needs.validate.result == 'success'
-    secrets: inherit
+      - yaml
+      - terraform
+    if: >-
+      always() && needs.yaml.result == 'success' &&
+      (needs.terraform.result == 'success' || needs.terraform.result == 'skipped') &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    secrets:
+      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
     with:
       gitlab_mirror_path: dk-raas/dkai/devops/rancher-deploy
